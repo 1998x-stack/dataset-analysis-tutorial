@@ -68,7 +68,7 @@
 
         <p>2026年6月，Hugging Face datasets 库迎来了它的 v5.0.0 版本——这可不是一次小修小补的版本更新。从底层数据类型的扩展，到全新数据形态的支持，再到洗牌算法的彻底重写，几乎每个核心模块都有 breaking changes。如果你还在用 v4.x，迁移到 v5.0 绝对值列入你的 Q3 计划。</p>
 
-        <p>但升级路上的坑也不少。我们团队从 v4.7 升级到 v5.0 后，CI 挂了一整天。第一波是 shuffle 行为变了——我们一直用 <code>shuffle(seed=42).select(range(1000))</code> 来采固定子集做快速调试，升级后每次选出来的样本都不一样，基于固定采样的测试断言全部失败。第二波更隐蔽：某些列存的是 JSON 字符串，升级后 <code>load_dataset</code> 默认把 JSON 字符串解析成了 dict，后续处理逻辑直接抛 <code>KeyError</code>。两波问题叠加，三个人排查了一整天才定位清楚。事后复盘，v5.0 确实更强了，但迁移文档里的 Breaking Changes 清单我们谁也没仔细看。</p>
+        <p>但升级路上的坑也不少。设想一次 v4.7 → v5.0 的升级（教学示意，非真实团队事故记录）：第一波是 shuffle 行为变了——代码里用 <code>shuffle(seed=42).select(range(1000))</code> 来采固定子集做快速调试，升级后每次选出来的样本都不一样，基于固定采样的测试断言全部失败。第二波更隐蔽：某些列存的是 JSON 字符串，升级后 <code>load_dataset</code> 默认把 JSON 字符串解析成了 dict，后续处理逻辑直接抛 <code>KeyError</code>。两波问题叠加，很考验你事后复盘时对迁移文档里 Breaking Changes 清单的耐心。</p>
 
         <div class="warning">
             <strong>升级提醒：</strong>从 datasets v4.x 迁移到 v5.0 前，务必通读官方迁移指南（<code>datasets/migration_guide_v5.md</code>）。特别关注 shuffle 默认行为变化和类型解析策略的变化。建议在升级后用一个小的代表性数据集做全流程回归测试。
@@ -170,7 +170,7 @@
         </table>
 
         <div class="highlight">
-            <strong>核心建议：</strong>不要在星期五下午升级 datasets。我们团队的 CI 挂掉那天正好是周五，整个周末都在纠结要不要回滚。生产环境的版本升级永远留到周一早上做，给排查留足时间窗口。
+            <strong>核心建议：</strong>不要在星期五下午升级 datasets。一旦升级后 CI 出问题，你大概会带着整个周末的焦虑面对回滚决策。生产环境的版本升级永远留到周一早上做，给排查留足时间窗口。
         </div>
 
         <h2>AI Agent Traces：新数据形态</h2>
@@ -468,7 +468,7 @@ dataset = dataset.shuffle(buffer_size=100_000)  # 更大的缓冲区</code></pre
 
         <h3>Xet 后端与百倍加速</h3>
 
-        <p>v5.0 的一个隐藏亮点是 <strong>Xet 后端</strong>的集成。Xet 是一种基于内容寻址的分布式数据存储后端，专门为 ML 数据集设计了分块去重和增量传输机制。在跨集群复制数据集时，Xet 比传统的 HTTP 下载快 10-100 倍：</p>
+        <p>v5.0 的一个隐藏亮点是 <strong>Xet 后端</strong>的集成。Xet 是一种基于内容寻址的分布式数据存储后端，专门为 ML 数据集设计了分块去重和增量传输机制。按 Hugging Face 的官方说法，在跨集群复制数据集时，Xet 比传统的 HTTP 下载快 10-100 倍（引自官方的 Xet 公告，未在本仓重算，具体倍数取决于数据集重复度与网络环境）：</p>
 
         <pre><code># 启用 Xet 后端（需要安装 datasets[xet]）
 pip install "datasets[xet]"

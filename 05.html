@@ -439,15 +439,15 @@ print(dataset_clean[:3]["value"])  # tensor([1., 0., 3.])</code></pre>
             <strong>最重要的建议：</strong>永远在格式转换之前完成数据清洗和缺失值处理。格式转换是数据管线的"最后一步"，它假设数据已经是干净、完整的。如果在格式转换之后才发现数据问题，排查难度会成倍增加。
         </div>
 
-        <h2>一个真实的"踩坑"故事</h2>
+        <h2>一个设想的"踩坑"故事</h2>
 
-        <p>讲一个看似基础但排查了整整两天的问题。</p>
+        <p>讲一个看似基础、却很容易让人兜大圈子的场景。</p>
 
-        <p>某团队的PyTorch训练脚本突然报错了，错误信息如下：</p>
+        <p>设想某团队的 PyTorch 训练脚本突然报错了，错误信息如下：</p>
 
         <pre><code>RuntimeError: expected scalar type Long but found Int</code></pre>
 
-        <p>看到这个错误，团队的第一反应是数据类型的锅——label列应该是int64（LongTensor）但被读成了int32。他们检查了datasets的features，确实是 <code>Value("int32")</code>，于是增加了 <code>cast_column</code> 转为int64。但错误依然出现。</p>
+        <p>看到这个错误，团队的第一反应是数据类型的锅——label 列应该是 int64（LongTensor）但被读成了 int32。他们检查了 datasets 的 features，确实是 <code>Value("int32")</code>，于是增加了 <code>cast_column</code> 转为 int64。但错误依然出现。</p>
 
         <p>后来经过仔细排查，发现根因完全不是类型精度的问题——而是他们<strong>根本没有调用 <code>set_format("torch")</code></strong>。DataLoader返回的batch中，每列数据仍然是Python list而不是torch Tensor。当PyTorch的损失函数试图在这些list上执行张量操作时，触发了类型不匹配错误。</p>
 
@@ -458,7 +458,7 @@ dataset.set_format("torch")  # 就这一行
 
 dataloader = DataLoader(dataset, batch_size=32, shuffle=True)</code></pre>
 
-        <p>看似简单，但团队为什么排查了两天？因为错误信息指向的是"类型不匹配"而不是"格式不正确"——他们一直在调整数据类型，从未想过问题出在格式转换这一步。这个案例告诉我们：<strong>当你在PyTorch中使用datasets时，忘记 <code>set_format("torch")</code> 是一个最常见的低级错误</strong>，但它的症状看起来像一个高级问题。</p>
+        <p>看似简单，但为什么会在这里兜圈子？因为错误信息指向的是"类型不匹配"而不是"格式不正确"——很容易一直去调数据类型，而从未想过问题出在格式转换这一步。这个案例告诉我们：<strong>当你在PyTorch中使用datasets时，忘记 <code>set_format("torch")</code> 是一个最常见的低级错误</strong>，但它的症状看起来像一个高级问题。</p>
 
         <div class="highlight">
             <strong>调试记忆法：</strong>当你的dataloader返回的数据类型不符合预期时，按顺序检查三件事：

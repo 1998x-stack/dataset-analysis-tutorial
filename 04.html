@@ -452,11 +452,11 @@ dataset = Dataset.from_parquet("huge_data.parquet")</code></pre>
             <strong>关键认知：</strong>Arrow/Parquet不是"略微快一点"，而是<strong>快1-2个数量级</strong>。如果你还在用CSV作为AI数据pipeline的主要格式，迁移到Arrow/Parquet是你能在数据工程上做的ROI最高的单一优化。
         </div>
 
-        <h2>一个真实的"踩坑"故事</h2>
+        <h2>一个设想的"踩坑"故事</h2>
 
-        <p>讲一个关于OOM（Out Of Memory）的故事，希望你永远不会遇到。</p>
+        <p>讲一个关于OOM（Out Of Memory）的设想场景，希望你永远不会遇到。</p>
 
-        <p>某AI初创公司要处理一个50GB的用户行为JSON数据集。团队的Senior Data Scientist习惯用Pandas，他写了一个加载脚本：</p>
+        <p>设想一家 AI 初创公司要处理一个 50GB 的用户行为 JSON 数据集。团队的数据科学家习惯用 Pandas，写了一个加载脚本：</p>
 
         <pre><code>import pandas as pd
 import json
@@ -486,8 +486,8 @@ print(f"内存友好处理: {dataset['score'].mean()}")</code></pre>
             <strong>延伸教训：</strong>很多工程师在遇到OOM时的第一反应是"升级硬件"而不是"换工具"。但在这个案例中，同样是64GB的服务器，换一个工具就能从"不可用"变成"流畅运行"。在AI数据工程中，<strong>软件的效率比硬件的规格更重要</strong>。Arrow把数据压缩到了原来的1/40，这意味着你用同样的硬件预算可以处理40倍的数据量。
         </div>
 
-        <p>团队后来都调侃说："以前我们觉得64GB不够用，现在才知道64GB其实绰绰有余——只是我们用错了工具。" 更换为Arrow后，团队的数据处理效率提升了20倍，服务器成本降低了60%。</p>
-        <p class="caveat">案例说明：本 OOM 故事与“20 倍/60%”等数字为教学简化示例，用于对比内存模型，不代表特定公司的公开报告。</p>
+        <p>这个设想案例里团队都调侃说："以前我们觉得64GB不够用，现在才知道64GB其实绰绰有余——只是我们用错了工具。"</p>
+        <p class="caveat">案例说明：本 OOM 故事为教学示意，用于对比行式与列式存储的内存模型；其中的内存、耗时与效率提升数字均为举例，不代表特定公司的公开报告。</p>
 
         <h2>本章小结</h2>
 

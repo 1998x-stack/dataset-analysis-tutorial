@@ -466,9 +466,9 @@ dataset = dataset.shuffle(buffer_size=100_000)  # 更大的缓冲区</code></pre
             </tbody>
         </table>
 
-        <h3>Xet 后端与百倍加速</h3>
+        <h3>Xet 后端与传输效率</h3>
 
-        <p>v5.0 的一个隐藏亮点是 <strong>Xet 后端</strong>的集成。Xet 是一种基于内容寻址的分布式数据存储后端，专门为 ML 数据集设计了分块去重和增量传输机制。按 Hugging Face 的官方说法，在跨集群复制数据集时，Xet 比传统的 HTTP 下载快 10-100 倍（引自官方的 Xet 公告，未在本仓重算，具体倍数取决于数据集重复度与网络环境）：</p>
+        <p>v5.0 的一个隐藏亮点是 <strong>Xet 后端</strong>的集成。Xet 是一种基于内容寻址的分布式数据存储后端，专门为 ML 数据集设计了分块去重和增量传输机制：同一份内容在不同版本、不同仓库之间重复传输时，可以复用已经传过的块，从而减少带宽占用与等待时间。官方的 Xet 公告（huggingface.co/blog/xet-on-the-hub）里没有给出可引用的具体倍数，本仓也没有重算，所以本页不给“快 N 倍”的结论，只把机制讲清楚：</p>
 
         <div class="tip">
             <strong>怎么用（更正）：</strong>Xet 由 <code>huggingface_hub</code> 在传输层实现，<strong>不是</strong> <code>load_dataset()</code> 的参数——v5.0 的 <code>load_dataset</code> 签名里只有 <code>storage_options</code> 与 <code>**config_kwargs</code>，没有 <code>backend</code>；<code>datasets</code> 的打包配置里也没有 <code>xet</code> 这个 extra，所以 <code>pip install "datasets[xet]"</code> 并不会装上所谓的 Xet 支持。保持 <code>huggingface_hub</code> 为较新版本即可；传输层如果有关闭/调整的开关，请看 <code>huggingface_hub</code> 的官方文档（本页未验证具体环境变量名，因此不给示例代码）。

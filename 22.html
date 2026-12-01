@@ -148,7 +148,7 @@ print(cora["train"].column_names)
 # edge_index: 边列表 (2 x N_edges)，第一行是源节点，第二行是目标节点</code></pre>
 
         <div class="warning">
-            <strong>踩坑实录：</strong>一位研究员在PyG中训练GNN模型，用HF datasets加载Cora数据后，直接取了一条样本 <code>sample = cora["train"][0]</code> 然后尝试 <code>model(sample)</code>。报错信息显示 <code>'dict' object has no attribute 'x'</code>。debug了三天才发现：HF datasets返回的是Python字典，而PyG的 <code>Data</code> 对象需要从字典构建——<code>data = Data(**sample)</code>。但更隐蔽的问题是，HF加载的edge_index是Python list，还需要转成torch.LongTensor。这个"格式不匹配"的坑几乎每个从HF过渡到GNN框架的人都会踩一遍。
+            <strong>设想案例：</strong>设想一位同学在 PyG 中训练 GNN 模型，用 HF datasets 加载 Cora 数据后，直接取了一条样本 <code>sample = cora["train"][0]</code> 然后尝试 <code>model(sample)</code>。报错信息显示 <code>'dict' object has no attribute 'x'</code>。调试后才发现：HF datasets 返回的是 Python 字典，而PyG的 <code>Data</code> 对象需要从字典构建——<code>data = Data(**sample)</code>。但更隐蔽的问题是，HF加载的edge_index是Python list，还需要转成torch.LongTensor。这个"格式不匹配"的坑几乎每个从HF过渡到GNN框架的人都会踩一遍。
         </div>
 
         <h2>Planetoid系列 — 引文网络的经典基准</h2>

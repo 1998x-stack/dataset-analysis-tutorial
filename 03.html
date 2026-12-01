@@ -295,7 +295,7 @@ my_features = Features({
 dataset = load_dataset("csv", data_files="data.csv", features=my_features)</code></pre>
 
         <div class="warning">
-            <strong>真实踩坑案例：</strong>某团队加载自定义CSV文件训练分类器，所有数值列都被自动推断为string类型。他们直接用这个数据训练模型，损失曲线看起来"异常平滑"。排查了三天才发现——模型实际上是在把字符串当作分类特征处理，完全没有学到数值关系。正确的做法是加载时指定features，或者用 <code>.cast()</code> 方法显式转换类型。
+            <strong>设想案例：</strong>设想一支队伍加载自定义 CSV 文件训练分类器，所有数值列都被自动推断为 string 类型。他们直接用这个数据训练模型，损失曲线看起来"异常平滑"。直到检查 <code>features</code> 才发现——模型实际上是在把字符串当作分类特征处理，完全没有学到数值关系。正确的做法是加载时指定 features，或者用 <code>.cast()</code> 方法显式转换类型。
         </div>
 
         <h3>cast() 类型转换</h3>
@@ -535,13 +535,13 @@ print(sample["metadata"]["source"])  # 直接访问嵌套键</code></pre>
 
         <p>这种嵌套结构在处理对话数据集（如ShareGPT格式）时非常常见。每条样本包含多轮对话，每轮对话又包含角色、内容和元信息。用嵌套Features可以完整地表达这种结构。</p>
 
-        <h2>一个真实的"踩坑"故事</h2>
+        <h2>一个设想的"踩坑"故事</h2>
 
-        <p>回到本章开头提到的问题——某团队用datasets加载自定义CSV训练分类器时遇到的神秘的"异常平滑"损失曲线。</p>
+        <p>回到本章开头提到的设想场景——用 datasets 加载自定义 CSV 训练分类器时遇到的神秘的"异常平滑"损失曲线。</p>
 
-        <p>当时团队收集了一批用户行为数据，总共50万条，包含用户年龄、收入、活跃天数等数值特征和最终的转化标签。团队用 <code>load_dataset("csv", data_files="users.csv")</code> 加载数据后直接开始训练LightGBM。第一次训练就发现损失曲线和预期不同——下降得太"完美"了，几乎是一条平滑的弧线。</p>
+        <p>设想团队收集了一批用户行为数据（规模与字段均为教学示意），包含年龄、收入、活跃天数等数值特征和最终的转化标签。团队用 <code>load_dataset("csv", data_files="users.csv")</code> 加载数据后直接开始训练 LightGBM。第一次训练就发现损失曲线和预期不同——下降得太"完美"了。</p>
 
-        <p>团队leader怀疑数据有问题，让一位工程师检查数据特征。那位工程师打印了 <code>dataset["train"].features</code>，发现一个惊人的事实：<strong>所有列的类型都是string</strong>。</p>
+        <p>团队 leader 怀疑数据有问题，让一位工程师检查数据特征。那位工程师打印了 <code>dataset["train"].features</code>，发现一个惊人但又非常常见的事实：<strong>所有列的类型都是 string</strong>。</p>
 
         <p>原因在于CSV文件中个别行存在格式异常——某一行的年龄字段是未知的"unknown"字符串，某一行的收入字段有逗号"45,000"。datasets的自动推断器碰到这种情况后，"安全起见"把所有列都推断成了string。</p>
 

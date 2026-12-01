@@ -141,7 +141,7 @@ print(cv_yue[0].keys())
 cv_filtered = cv_yue.filter(lambda x: x["up_votes"] >= 2)</code></pre>
 
         <div class="warning">
-            <strong>踩坑实录：</strong>某团队用Common Voice训练印地语（Hindi）ASR模型，训练了4个epoch后WER（词错误率）高达60%。排查了整整一个月——模型架构没问题、训练参数没问题、数据量也够。最后发现罪魁祸首是<strong>tokenizer</strong>：他们用的是英文Whisper的tokenizer，而印地语的Devanagari文字（天城文）在英文tokenizer中的覆盖率极低。模型根本不是"听错了"，而是"看到的天城文编码全是<UNK>"。换成多语言tokenizer后WER直接降到18%。<strong>ASR数据预处理中最容易被忽视的环节：确保tokenizer覆盖你的目标语言的所有字符。</strong>
+            <strong>设想案例：</strong>设想一支队伍用 Common Voice 训练印地语（Hindi）ASR 模型，训练几个 epoch 后 WER（词错误率）仍然高得离谱。模型架构、训练参数、数据量都排查过了，最后发现罪魁祸首是<strong>tokenizer</strong>：他们用的是英文 Whisper 的 tokenizer，而印地语的 Devanagari 文字（天城文）在英文 tokenizer 中的覆盖率极低。模型根本不是"听错了"，而是"看到的天城文编码全是 <UNK>"。换成多语言 tokenizer 后 WER 大幅下降（具体数值为教学示意）。<strong>ASR 数据预处理中最容易被忽视的环节：确保 tokenizer 覆盖你的目标语言的所有字符。</strong>
         </div>
 
         <h3>WenetSpeech — 中文ASR的旗舰</h3>

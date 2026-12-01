@@ -178,7 +178,7 @@ for i, example in enumerate(dataset_stream):
         </div>
 
         <div class="warning">
-            <strong>踩坑故事：</strong>某团队接到了一个"多模态大模型训练"任务，核心训练数据是 LAION-5B——58 亿图文对，磁盘占用约 12TB。团队的实习生负责数据准备，他二话不说写了 <code>load_dataset("laion/laion5b")</code>（没加 streaming=True）。几个小时后，服务器磁盘满了，训练脚本报错。实习生以为是磁盘不够大，申请了更大的云盘——然后又爆了。最后一位资深工程师过来看了一眼，加了个 <code>streaming=True</code>，问题瞬间解决。那 12TB 数据根本不需要全部下载下来再训练——数据可以从 S3 上直接流式读取，每个 batch 用完即弃。多加了一个参数，省了 12TB 的磁盘和几个小时的无用等待。
+            <strong>设想案例：</strong>设想一支队伍接到了"多模态大模型训练"任务，核心训练数据是 LAION-5B——58 亿图文对，磁盘占用约 12TB（规模数字引自数据集卡片）。负责数据准备的同学二话不说写了 <code>load_dataset("laion/laion5b")</code>（没加 streaming=True）。结果磁盘很快被填满，训练脚本报错。换成更大的云盘——同样会被填满。真正该做的是加一个 <code>streaming=True</code>，问题瞬间解决。那 12TB 数据根本不需要全部下载下来再训练——数据可以从 S3 上直接流式读取，每个 batch 用完即弃。多加了一个参数，省了 12TB 的磁盘和无用的等待。
         </div>
 
         <h2>2026 年流式改进</h2>

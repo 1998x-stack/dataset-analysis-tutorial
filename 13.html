@@ -152,7 +152,7 @@ def get_shard(dataset, rank, world_size):
         <p><code>contiguous=False</code> 在大多数场景下更优。因为如果数据集有某种顺序结构（比如按类别排列），连续分片可能导致某些进程分到的数据分布有偏——rank0 全是类别 A，rank1 全是类别 B。</p>
 
         <div class="warning">
-            <strong>踩坑故事：</strong>某团队在进行 4 卡分布式微调时，每个训练脚本都写了 <code>load_dataset("imdb", split="train")</code>，然后直接送进了 PyTorch 的 DataLoader。结果每个进程都加载了完整的 25000 条数据——因为没有任何人告诉数据集"你只需要加载 1/4"。4 个进程各吃了 25000 条数据，总共 100000 条数据被加载到了 GPU 显存里。对于 BERT-base 这样的模型，即使本身参数量不大，但 dataset 的 batch 处理依然会导致显存迅速耗尽。<br><br>
+            <strong>设想案例：</strong>设想一支队伍在做 4 卡分布式微调，每个训练脚本都写了 <code>load_dataset("imdb", split="train")</code>，然后直接送进了 PyTorch 的 DataLoader。结果每个进程都加载了完整的 25000 条数据——因为没有任何人告诉数据集"你只需要加载 1/4"。4 个进程各加载 25000 条数据，相当于把同一份数据在内存/显存里放大了 4 倍。对于 BERT-base 这样的模型，即使本身参数量不大，但 dataset 的 batch 处理依然会导致显存迅速耗尽。<br><br>
             更隐蔽的问题是：即使显存没爆，每个 epoch 中 4 个进程看到了<strong>完全相同的 25000 条数据</strong>，每个 batch 的梯度完全相同，分布式训练退化成了 4 倍浪费的"伪单卡训练"。模型没有从分布式训练中得到任何加速或泛化收益。
         </div>
 

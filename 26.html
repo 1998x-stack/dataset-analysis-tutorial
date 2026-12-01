@@ -68,7 +68,7 @@
 
         <p>2026年6月，Hugging Face datasets 库迎来了它的 v5.0.0 版本——这可不是一次小修小补的版本更新。从底层数据类型的扩展，到全新数据形态的支持，再到洗牌算法的彻底重写，几乎每个核心模块都有 breaking changes。如果你还在用 v4.x，迁移到 v5.0 绝对值列入你的 Q3 计划。</p>
 
-        <p>但升级路上的坑也不少。设想一次 v4.7 → v5.0 的升级（教学示意，非真实团队事故记录）：第一波是 shuffle 行为变了——代码里用 <code>shuffle(seed=42).select(range(1000))</code> 来采固定子集做快速调试，升级后每次选出来的样本都不一样，基于固定采样的测试断言全部失败。第二波更隐蔽：某些列存的是 JSON 字符串，升级后 <code>load_dataset</code> 默认把 JSON 字符串解析成了 dict，后续处理逻辑直接抛 <code>KeyError</code>。两波问题叠加，很考验你事后复盘时对迁移文档里 Breaking Changes 清单的耐心。</p>
+        <p>但升级路上的坑也不少。设想一次 v4.7 → v5.0 的升级（教学示意，非真实团队事故记录）：第一波是 shuffle 行为变了。固定种子本身在任何版本都是可复现的——<code>shuffle(seed=42).select(range(1000))</code> 在 v5.0 里跑两次结果依然一致；变的是<strong>同一 seed 下的产出顺序与 v4 不同</strong>，以及<strong>不传 seed 的 shuffle 在 v5.0 里不再固定</strong>。因此拿 v4 跑出来的固定子集当“黄金快照”的断言会失败，而用“连续跑两次结果相同”来验证的检查在无 seed 调用下也不再成立。修法是把快照基线重新生成一次，并在测试里显式传 seed、断言 v5 内的稳定性而不是跨版本的顺序一致性。第二波更隐蔽：某些列存的是 JSON 字符串，升级后 <code>load_dataset</code> 默认把 JSON 字符串解析成了 dict，后续处理逻辑直接抛 <code>KeyError</code>。两波问题叠加，很考验你事后复盘时对迁移文档里 Breaking Changes 清单的耐心。</p>
 
         <div class="warning">
             <strong>升级提醒：</strong>从 datasets v4.x 迁移到 v5.0 前，务必通读官方的版本变更说明（GitHub Releases 页与对应版本的发布说明；仓库里并没有单独的 v5 迁移指南文档，不要去找一个不存在的路径）。特别关注 shuffle 默认行为变化和类型解析策略的变化。建议在升级后用一个小的代表性数据集做全流程回归测试。

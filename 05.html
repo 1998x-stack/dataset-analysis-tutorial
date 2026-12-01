@@ -443,7 +443,7 @@ print(dataset_clean[:3]["value"])  # tensor([1., 0., 3.])</code></pre>
 
         <p>讲一个看似基础、却很容易让人兜大圈子的场景。</p>
 
-        <p>设想某团队的 PyTorch 训练脚本突然报错了，错误信息如下：</p>
+        <p>设想某个 PyTorch 训练脚本突然报错了（教学示意，非真实项目事故记录），错误信息如下：</p>
 
         <pre><code>RuntimeError: expected scalar type Long but found Int</code></pre>
 
@@ -467,7 +467,7 @@ dataloader = DataLoader(dataset, batch_size=32, shuffle=True)</code></pre>
                 <li>features中的类型是否正确？</li>
                 <li>列名是否与 <code>columns</code> 参数匹配？</li>
             </ol>
-            90%的格式转换问题出在第一项。
+            绝大多数格式转换问题出在第一项。
         </div>
 
         <h2>本章小结</h2>

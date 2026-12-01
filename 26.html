@@ -117,7 +117,7 @@
         <ol>
             <li>冻结当前管线版本：<code>pip freeze | grep datasets</code> 记录当前版本</li>
             <li>升级到 v5.0：<code>pip install "datasets>=5.0.0,<6.0.0"</code></li>
-            <li>运行官方迁移脚本：<code>python -m datasets.migrate_v5</code>（自动检测不兼容用法）</li>
+            <li>对照官方发布说明里的 Breaking Changes 清单逐项检查代码（官方没有提供自动迁移脚本，不要去跑不存在的迁移 CLI）</li>
             <li>运行单元测试集，特别关注 shuffle、类型解析、缓存命中三块</li>
             <li>如果使用了自定义 <code>Features</code> 类，检查是否需要添加 <code>Json()</code> 类型注解</li>
         </ol>
